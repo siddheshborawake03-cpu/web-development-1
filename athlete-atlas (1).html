@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:search" content="Athlete Atlas is a searchable page for finding sports personalities by name, reading their Wikipedia biography, and browsing Wikimedia Commons photos. It has a dark black and blue theme.">
+<title>Athlete Atlas: find any athlete’s story</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --black:#05070d;
+  --panel:#0b1224;
+  --card:#101a33;
+  --blue:#1f6feb;
+  --blue-bright:#4d9cff;
+  --blue-deep:#0a2a66;
+  --ink:#e8efff;
+  --muted:#8fa3c9;
+  --line:#1b2a4d;
+  --accent:#4d9cff;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse at top right,#0a2a6677 0%,transparent 55%),
+    radial-gradient(ellipse at bottom left,#1f6feb22 0%,transparent 50%),
+    var(--black);
+  color:var(--ink);
+  font:18px/1.6 Barlow,system-ui,sans-serif;
+}
+a{color:var(--blue-bright);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3,h4{font-family:'Barlow Condensed',Impact,sans-serif;line-height:1.05;letter-spacing:.5px;margin:0}
+
+/* Header */
+header{
+  position:relative;
+  overflow:hidden;
+  padding:72px 20px 56px;
+  background:linear-gradient(135deg,#0a2a66 0%,#1f6feb 55%,#05070d 100%);
+  border-bottom:1px solid var(--blue-bright);
+}
+header::before{
+  content:"";
+  position:absolute;inset:0;
+  background:repeating-linear-gradient(90deg,transparent 0 58px,#ffffff10 58px 60px);
+  pointer-events:none;
+}
+.wrap{max-width:1000px;margin:0 auto;position:relative}
+.eyebrow{
+  display:inline-block;
+  font:800 .85rem 'Barlow Condensed',sans-serif;
+  letter-spacing:3px;
+  text-transform:uppercase;
+  color:var(--blue-bright);
+  background:#05070d;
+  padding:6px 12px;
+  border-radius:4px;
+  margin-bottom:18px;
+}
+h1{font-size:clamp(2.8rem,8vw,5.4rem);font-weight:800;text-transform:uppercase;color:#fff;margin-bottom:24px}
+h1 span{color:var(--blue-bright)}
+
+/* Search */
+form{display:flex;gap:10px;flex-wrap:wrap}
+input{
+  flex:1;min-width:220px;
+  padding:16px 18px;
+  font:inherit;font-size:1.05rem;
+  border:1px solid var(--blue-bright);
+  border-radius:8px;
+  background:#05070d;
+  color:var(--ink);
+  outline:none;
+}
+input::placeholder{color:var(--muted)}
+input:focus{box-shadow:0 0 0 3px #4d9cff55}
+button{
+  font:800 1rem 'Barlow Condensed',sans-serif;
+  letter-spacing:1px;
+  text-transform:uppercase;
+  padding:14px 26px;
+  border:0;border-radius:8px;
+  background:var(--blue);
+  color:#fff;
+  cursor:pointer;
+  transition:background .2s,transform .1s;
+}
+button:hover{background:var(--blue-bright)}
+button:active{transform:scale(.98)}
+:focus-visible{outline:3px solid var(--blue-bright);outline-offset:2px}
+
+.chips{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
+.chips button{
+  background:transparent;
+  color:var(--ink);
+  border:1px solid var(--blue-bright);
+  padding:6px 14px;
+  font-size:.9rem;
+  letter-spacing:.5px;
+}
+.chips button:hover{background:var(--blue-deep)}
+
+/* Main */
+main{
+  max-width:1000px;
+  margin:-28px auto 0;
+  padding:32px 24px 40px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:14px;
+  position:relative;
+  box-shadow:0 20px 60px #000a;
+}
+#status{
+  color:var(--muted);
+  margin:0 0 24px;
+  font-size:1.05rem;
+  border-left:3px solid var(--blue);
+  padding-left:12px;
+}
+
+/* Results grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px}
+.card{
+  background:var(--card);
+  color:var(--ink);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:0 0 14px;
+  text-align:left;
+  overflow:hidden;
+  display:flex;flex-direction:column;
+  transition:transform .2s,border-color .2s,box-shadow .2s;
+}
+.card:hover{
+  transform:translateY(-4px);
+  border-color:var(--blue-bright);
+  box-shadow:0 12px 30px #1f6feb44;
+}
+.card img,.card .blank{
+  width:100%;height:210px;
+  object-fit:cover;object-position:top;
+  display:block;
+  background:linear-gradient(135deg,#0a2a66,#05070d);
+}
+.card b{
+  font:800 1.25rem 'Barlow Condensed',sans-serif;
+  letter-spacing:.5px;
+  padding:12px 14px 2px;
+  color:#fff;
+}
+.card span{padding:0 14px;font-size:.9rem;color:var(--muted);line-height:1.4}
+
+/* Story */
+#story{margin-top:32px}
+#story > button{margin-bottom:24px;background:transparent;border:1px solid var(--blue-bright);color:var(--blue-bright)}
+#story > button:hover{background:var(--blue-deep);color:#fff}
+#story h1{font-size:clamp(2.4rem,6vw,4rem);color:#fff;margin-bottom:24px}
+#story h2{
+  clear:both;
+  margin:36px 0 12px;
+  padding-bottom:8px;
+  border-bottom:2px solid var(--blue);
+  font-size:1.9rem;
+  color:var(--blue-bright);
+}
+#story h3,#story h4{margin:24px 0 8px;color:#fff;font-size:1.4rem}
+#story p{color:#c9d6f0;margin:0 0 14px}
+.hero{
+  float:right;
+  width:min(300px,100%);
+  margin:0 0 20px 28px;
+  border-radius:10px;
+  border:1px solid var(--blue-bright);
+  box-shadow:0 10px 30px #000;
+}
+.source{margin-top:32px;padding-top:18px;border-top:1px solid var(--line);font-size:.95rem}
+
+/* Photos */
+.gallery{columns:3 200px;gap:14px;margin-top:12px}
+.gallery a{display:block;margin-bottom:14px;break-inside:avoid;border-radius:8px;overflow:hidden;border:1px solid var(--line);transition:border-color .2s}
+.gallery a:hover{border-color:var(--blue-bright)}
+.gallery img{width:100%;display:block}
+
+.featured{margin:48px auto 0;padding:0 24px}
+.featured h2{
+  font:800 2rem 'Barlow Condensed',sans-serif;
+  text-transform:uppercase;
+  letter-spacing:1px;
+  color:#fff;
+  margin-bottom:20px;
+  padding-bottom:8px;
+  border-bottom:2px solid var(--blue);
+  display:inline-block;
+}
+.featured-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px;margin-top:20px}
+.featured-card{
+  position:relative;
+  height:260px;
+  border-radius:12px;
+  overflow:hidden;
+  border:1px solid var(--line);
+  background:var(--card);
+  cursor:pointer;
+  padding:0;
+  text-align:left;
+  transition:transform .2s,border-color .2s,box-shadow .2s;
+}
+.featured-card:hover{transform:translateY(-4px);border-color:var(--blue-bright);box-shadow:0 12px 30px #1f6feb44}
+.featured-card img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.featured-card .blank{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#0a2a66,#05070d);
+  font:800 3.5rem 'Barlow Condensed',sans-serif;
+  color:var(--blue-bright);
+  letter-spacing:2px;
+}
+.featured-card .label{
+  position:absolute;left:0;right:0;bottom:0;
+  padding:40px 14px 12px;
+  background:linear-gradient(transparent,#05070dee 70%);
+  font:800 1.3rem 'Barlow Condensed',sans-serif;
+  letter-spacing:.5px;
+  color:#fff;
+  text-transform:uppercase;
+}
+.featured-card .label small{display:block;font:400 .85rem Barlow,sans-serif;color:var(--blue-bright);text-transform:none;letter-spacing:0}
+
+footer{
+  padding:32px 20px;
+  font-size:.9rem;
+  text-align:center;
+  color:var(--muted);
+  border-top:1px solid var(--line);
+  margin-top:40px;
+}
+
+@media (max-width:600px){
+  header{padding:48px 16px 40px}
+  main{margin:-20px 12px 0;padding:24px 18px}
+  .hero{float:none;width:100%;margin:0 0 20px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <span class="eyebrow">Sports Database</span>
+  <h1>Find any <span>athlete’s</span> story</h1>
+  <form id="form">
+    <input id="q" aria-label="Athlete name" placeholder="Type a name, like Neeraj Chopra" required>
+    <button>Search</button>
+  </form>
+  <div class="chips" id="chips"></div>
+</div></header>
+
+<main class="wrap">
+  <p id="status" role="status">Search by name, or tap an athlete above.</p>
+  <div id="results" class="grid"></div>
+  <article id="story"></article>
+</main>
+
+<section class="featured wrap" aria-labelledby="featured-title">
+  <h2 id="featured-title">Featured Athletes</h2>
+  <div class="featured-grid" id="featured"></div>
+</section>
+
+<footer>Text and photos come from Wikipedia and Wikimedia Commons. Select a photo to see its author and license.</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}) => Object.assign(document.createElement(tag), props);
+let latest = 0;
+
+async function wiki(params) {
+  const url = 'https://en.wikipedia.org/w/api.php?' + new URLSearchParams({action:'query', format:'json', formatversion:2, origin:'*', ...params});
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(res.status);
+  return (await res.json()).query?.pages || [];
+}
+
+function reset(message) {
+  $('status').textContent = message;
+  $('results').replaceChildren();
+  $('story').replaceChildren();
+}
+
+const sporty = /athlete|player|footballer|cricketer|boxer|wrestler|swimmer|sprinter|runner|gymnast|golfer|driver|cyclist|skater|skier|thrower|jumper|lifter|shooter|archer|surfer|jockey|rider|fighter|sport|chess|badminton|hockey|tennis|basketball|baseball|volleyball|rugby|judoka|fencer|rower|climber|champion/i;
+
+async function search(name) {
+  const id = ++latest;
+  reset('Searching…');
+  try {
+    const pages = await wiki({generator:'search', gsrsearch:name, gsrlimit:20, prop:'pageimages|description', piprop:'thumbnail', pithumbsize:400, pilimit:20});
+    if (id !== latest) return;
+    const found = pages.filter(p => sporty.test(p.description || '')).sort((a, b) => a.index - b.index);
+    $('status').textContent = found.length ? 'Choose an athlete to read their story.' : 'No athlete found. Check the spelling or try the full name.';
+    for (const p of found) {
+      const card = el('button', {className:'card', onclick:() => show(p)});
+      card.append(p.thumbnail ? el('img', {src:p.thumbnail.source, alt:''}) : el('div', {className:'blank'}), el('b', {textContent:p.title}), el('span', {textContent:p.description}));
+      $('results').append(card);
+    }
+  } catch {
+    if (id === latest) reset('Could not reach Wikipedia. Check your internet connection and search again.');
+  }
+}
+
+async function show(page) {
+  const id = ++latest;
+  reset('Loading the story…');
+  try {
+    const [full] = await wiki({pageids:page.pageid, prop:'extracts', explaintext:1});
+    if (id !== latest) return;
+    const story = $('story');
+    $('status').textContent = '';
+    story.append(
+      el('button', {textContent:'← Back to results', onclick:() => search($('q').value || page.title)}),
+      el('h1', {textContent:page.title}));
+    if (page.thumbnail) story.append(el('img', {className:'hero', src:page.thumbnail.source, alt:page.title}));
+    for (const line of full.extract.split('\n').filter(Boolean)) {
+      const h = line.match(/^(=+)\s*(.*?)\s*=+$/);
+      if (h && /^(References|External links|See also|Notes|Further reading)$/.test(h[2])) break;
+      story.append(el(h ? 'h' + Math.min(h[1].length, 4) : 'p', {textContent:h ? h[2] : line}));
+    }
+    const source = el('p', {className:'source'});
+    source.append(el('a', {href:'https://en.wikipedia.org/?curid=' + page.pageid, target:'_blank', rel:'noopener', textContent:'Read the original article on Wikipedia (CC BY-SA)'}));
+    story.append(source);
+    window.scrollTo(0, $('story').offsetTop - 20);
+    photos(page, id);
+  } catch {
+    if (id === latest) reset('Could not load this story. Search again to retry.');
+  }
+}
+
+async function photos(page, id) {
+  try {
+    const files = await wiki({generator:'images', pageids:page.pageid, gimlimit:50, prop:'imageinfo', iiprop:'url', iiurlwidth:500});
+    const good = files.filter(f => /\.(jpe?g|png|webp)$/i.test(f.title) && !/logo|icon|flag|signature|map|medal/i.test(f.title) && f.imageinfo);
+    if (id !== latest || !good.length) return;
+    const gallery = el('div', {className:'gallery'});
+    for (const f of good.slice(0, 18)) {
+      const info = f.imageinfo[0];
+      const link = el('a', {href:info.descriptionurl, target:'_blank', rel:'noopener'});
+      link.append(el('img', {src:info.thumburl, loading:'lazy', alt:f.title.replace(/^File:|\.\w+$/g, '')}));
+      gallery.append(link);
+    }
+    $('story').append(el('h2', {textContent:'Photos'}), gallery);
+  } catch {
+    if (id === latest) $('story').append(el('p', {textContent:'Photos could not be loaded.'}));
+  }
+}
+
+const featuredNames = [
+  {title:'Neeraj Chopra', note:'Javelin · India'},
+  {title:'Lionel Messi', note:'Football · Argentina'},
+  {title:'Serena Williams', note:'Tennis · USA'},
+  {title:'Usain Bolt', note:'Athletics · Jamaica'},
+  {title:'P. V. Sindhu', note:'Badminton · India'},
+  {title:'Virat Kohli', note:'Cricket · India'}
+];
+
+function featuredCard(f) {
+  const card = el('button', {className:'featured-card', onclick:() => {
+    $('q').value = f.title;
+    search(f.title);
+    window.scrollTo({top:0, behavior:'smooth'});
+  }});
+  const label = el('div', {className:'label'});
+  label.append(f.title, el('small', {textContent:f.note}));
+  card.append(el('div', {className:'blank', textContent:f.title.split(' ').map(w => w[0]).join('').slice(0, 3)}), label);
+  return card;
+}
+
+async function loadFeaturedPhoto(card, f) {
+  try {
+    const pages = await wiki({titles:f.title, prop:'pageimages', piprop:'thumbnail', pithumbsize:600, redirects:1});
+    const src = pages[0]?.thumbnail?.source;
+    if (!src) return;
+    const img = el('img', {src, alt:f.title, loading:'lazy'});
+    card.querySelector('.blank')?.remove();
+    card.prepend(img);
+  } catch {
+    // keep the initials placeholder if Wikipedia can't be reached
+  }
+}
+
+function loadFeatured() {
+  const box = $('featured');
+  for (const f of featuredNames) {
+    const card = featuredCard(f);
+    box.append(card);
+    loadFeaturedPhoto(card, f);
+  }
+}
+loadFeatured();
+
+$('form').onsubmit = e => { e.preventDefault(); search($('q').value.trim()); };
+for (const name of ['Neeraj Chopra', 'Lionel Messi', 'Serena Williams', 'Usain Bolt', 'P. V. Sindhu']) {
+  $('chips').append(el('button', {textContent:name, onclick:() => { $('q').value = name; search(name); }}));
+}
+</script>
+</body>
+</html>
